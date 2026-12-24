@@ -57,9 +57,30 @@ final class WeatherWiseAIUITests: XCTestCase {
         planningButton.tap()
 
         XCTAssertTrue(
-            app.staticTexts["Planejador em desenvolvimento"]
+            app.staticTexts["Planejar com IA"]
                 .waitForExistence(timeout: 5)
         )
+
+        let analyzeButton = app.buttons["Analisar meus planos"]
+
+        XCTAssertTrue(analyzeButton.exists)
+        XCTAssertFalse(analyzeButton.isEnabled)
+
+        let activitySuggestion = app.buttons["Atividades"]
+
+        XCTAssertTrue(activitySuggestion.exists)
+        activitySuggestion.tap()
+
+        XCTAssertTrue(analyzeButton.isEnabled)
+        analyzeButton.tap()
+
+        let analysisAlert = app.alerts["Análise indisponível"]
+
+        XCTAssertTrue(
+            analysisAlert.waitForExistence(timeout: 5)
+        )
+
+        analysisAlert.buttons["Entendi"].tap()
 
         let forecastTab = app.tabBars.buttons["Previsão"]
 
