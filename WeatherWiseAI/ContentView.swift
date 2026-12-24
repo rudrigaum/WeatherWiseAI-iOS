@@ -17,6 +17,7 @@ struct ContentView: View {
     private enum PendingAction: Identifiable {
         case selectCity
         case currentLocation
+        case analysisUnavailable
 
         var id: Self {
             self
@@ -28,6 +29,8 @@ struct ContentView: View {
                 "Selecionar cidade"
             case .currentLocation:
                 "Minha localização"
+            case .analysisUnavailable:
+                "Análise indisponível"
             }
         }
 
@@ -37,9 +40,13 @@ struct ContentView: View {
                 "A seleção manual de cidade estará disponível em breve."
             case .currentLocation:
                 "A localização será solicitada somente quando esse recurso estiver disponível e você decidir utilizá-lo."
+            case .analysisUnavailable:
+                "A análise por IA ainda não está disponível. Sua pergunta não foi enviada."
             }
         }
     }
+
+    private let demoCity = "Salvador, BA"
 
     @State private var selectedTab: AppTab = .home
     @State private var pendingAction: PendingAction?
@@ -52,18 +59,11 @@ struct ContentView: View {
                 }
                 .tag(AppTab.home)
 
-            ContentUnavailableView(
-                "Planejador em desenvolvimento",
-                systemImage: "calendar",
-                description: Text(
-                    "Em breve, você poderá planejar atividades e eventos com IA."
-                )
-            )
-            .background(AppColors.screenBackground)
-            .tabItem {
-                Label("Planejar", systemImage: "calendar")
-            }
-            .tag(AppTab.planner)
+            plannerTab
+                .tabItem {
+                    Label("Planejar", systemImage: "calendar")
+                }
+                .tag(AppTab.planner)
 
             ContentUnavailableView(
                 "Previsão em desenvolvimento",
@@ -111,10 +111,22 @@ struct ContentView: View {
         }
     }
 
+    private var plannerTab: some View {
+        PlannerView(
+            city: demoCity,
+            onSelectCity: {
+                pendingAction = .selectCity
+            },
+            onAnalyzePlan: { _ in
+                pendingAction = .analysisUnavailable
+            }
+        )
+    }
+
     private var demoHomeModel: HomeView.Model {
         HomeView.Model(
             greeting: "Bom dia!",
-            city: "Salvador, BA",
+            city: demoCity,
             temperature: "27°",
             condition: "Parcialmente nublado",
             feelsLike: "29°",
